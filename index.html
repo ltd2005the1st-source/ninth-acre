@@ -6,6 +6,9 @@
 <meta name="description" content="Ninth Acre Flowers: seasonal flowers grown on the stony ninth acre of an old pear orchard.">
 <title>Ninth Acre Flowers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: an orchard-edge journal. Oversized serif wordmark, photos that float and drift like loose prints on a table,
@@ -62,14 +65,19 @@ main,footer{overflow-x:clip}
 .btn .arr{transition:transform .5s var(--ease)}
 .btn:hover .arr{transform:translateX(4px) rotate(-45deg)}
 
-/* grain + vignette */
-.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.09;mix-blend-mode:multiply;
+/* grain + vignette
+   Performance: the noise is black, so a plain overlay looks exactly like the old multiply blend, without making the GPU
+   re-blend the whole screen every frame. The jitter moves an oversized layer with transform (handled by the compositor)
+   instead of animating background-position, which repainted the full screen 25 times a second. */
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.09;overflow:hidden;contain:strict}
+.grain::before{content:"";position:absolute;inset:-100px;background-position:100px 100px;will-change:transform;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   animation:grain 1.2s steps(6) infinite}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .grain{mix-blend-mode:screen;opacity:.07}}
-:root[data-theme="dark"] .grain{mix-blend-mode:screen;opacity:.07}
-@keyframes grain{0%{background-position:0 0}20%{background-position:-37px 21px}40%{background-position:44px -63px}60%{background-position:-71px -12px}80%{background-position:29px 55px}100%{background-position:0 0}}
-.progress{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:80}
+/* In dark mode the old "screen" blend of black noise left every pixel unchanged, so the layer was invisible. Skipping it looks the same. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .grain{display:none}}
+:root[data-theme="dark"] .grain{display:none}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-37px,21px)}40%{transform:translate(44px,-63px)}60%{transform:translate(-71px,-12px)}80%{transform:translate(29px,55px)}100%{transform:translate(0,0)}}
+.progress{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:80;will-change:transform}
 
 /* cursor */
 .cursor{position:fixed;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--accent);pointer-events:none;z-index:95;transform:translate(-50%,-50%);display:grid;place-items:center;color:var(--accent-ink);font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;transition:width .4s var(--ease),height .4s var(--ease),opacity .3s;opacity:0}
@@ -115,6 +123,8 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .t6 .fill{background:radial-gradient(90% 90% at 25% 30%,var(--butter),transparent 55%),radial-gradient(100% 80% at 90% 90%,var(--plum),transparent 60%),var(--surface)}
 .ph .bloom{position:absolute;right:12%;top:14%;width:34%;max-width:140px;aspect-ratio:1;opacity:.35;z-index:1;animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* looping animations rest while their box is off screen (toggled by an IntersectionObserver); nobody can see the difference */
+.off .bloom,.off.bloom,.off .hint,.off .bq-hint i{animation-play-state:paused}
 
 /* HERO: living bouquet */
 .hero{min-height:max(720px,100svh);position:relative;z-index:2;display:flex;align-items:center;padding-block:6.5rem 3rem}
@@ -130,9 +140,11 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .hero .meta{display:flex;gap:1.6rem;flex-wrap:wrap;color:var(--muted)}
 .hero .ctas{display:flex;gap:.7rem;flex-wrap:wrap}
 .bq{position:relative;height:min(86svh,800px);min-height:480px;width:100%;touch-action:pan-y}
-.bq svg.stems{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bq svg.stems{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform}
 .heads{position:absolute;inset:0}
-.head{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;will-change:transform,opacity;filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--ink) 14%,transparent))}
+.head{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;will-change:transform,opacity}
+/* the shadow sits on the inner wrapper: same look (it still turns with the flower), but it is drawn once instead of every frame */
+.head .spin{filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--ink) 14%,transparent))}
 .sprigs{position:absolute;inset:0;pointer-events:none}
 .sprig{position:absolute;left:0;top:0;max-width:none;will-change:transform,opacity;user-select:none}
 .head .spin{width:100%;height:100%}
@@ -150,7 +162,8 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .grow .over{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(16px,env(safe-area-inset-right,0px)) 8svh max(16px,env(safe-area-inset-left,0px));pointer-events:none;color:#fff7f2}
 .grow .over h2{font-size:clamp(3rem,10vw,9.5rem);text-shadow:0 10px 50px rgba(20,8,20,.35)}
 .grow .over p{max-width:34ch;font-size:1.1rem;margin-top:1rem;text-shadow:0 2px 20px rgba(20,8,20,.5)}
-.grow .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(30,10,30,.55));z-index:2;opacity:0}
+.grow .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(30,10,30,.55));z-index:2;opacity:0;will-change:transform,opacity}
+.grow .gimg{position:absolute;left:50%;top:50%;width:0;height:0;background-size:cover;background-position:center;will-change:transform}
 
 /* marquee */
 .marquee{overflow:hidden;border-block:1px solid var(--line);padding-block:1.2rem;background:var(--paper)}
@@ -288,6 +301,7 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .scard h3{font-size:clamp(2rem,4vw,3.4rem)}
 .scard p{max-width:36ch;opacity:.8;margin-top:1rem}
 .scard .ph{border-radius:0;min-height:260px}
+.scard .dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
 @media (max-width:760px){.scard{grid-template-columns:1fr}.scard .ph{order:-1;min-height:200px}}
 
 /* VOICES */
@@ -657,6 +671,10 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   sprigs.forEach(sp=>{const set=()=>{sp.ar=sp.el.naturalHeight/sp.el.naturalWidth||1;size1(sp)};if(sp.el.complete)set();else sp.el.onload=set});
 
   let W=0,H=0,T={x:0,y:0},R=240,unit=0,SPR=1;
+  // Geometry is measured only when the layout changes (resize, fonts, size changes), never inside the animation loop.
+  // Reading layout after writing styles forces the browser to redo layout mid-frame, which was a big source of jank.
+  let VH=innerHeight,heroTop=0,heroH=1,bqL=0,bqTop=0;
+  function measure(){const sy=scrollY,hr=hero.getBoundingClientRect(),r=bq.getBoundingClientRect();VH=innerHeight;heroTop=hr.top+sy;heroH=hr.height||1;bqL=r.left;bqTop=r.top+sy}
   function size1(sp){
     // image length along its own growth direction ~ len*unit
     const d=sp.dir*Math.PI/180,horiz=Math.abs(Math.cos(d))>Math.abs(Math.sin(d));
@@ -669,29 +687,35 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     twine.setAttribute("d",`M${T.x-W*.035} ${ty-2}Q${T.x} ${ty+6} ${T.x+W*.035} ${ty-4}M${T.x+2} ${ty+1}q-30 -24 -9 -30q14 4 9 30q24 -22 36 -10q-6 14 -36 10M${T.x+2} ${ty+1}l-12 36M${T.x+2} ${ty+1}l16 32`);
     heads.forEach(h=>{h.size=h.s*unit;h.el.style.width=h.el.style.height=h.size+"px"});
     sprigs.forEach(size1);
+    measure();
   }
   layout();addEventListener("resize",layout);
+  if(window.ResizeObserver){const ro=new ResizeObserver(measure);[hero,bq,bq.previousElementSibling].forEach(el=>el&&ro.observe(el))}
+  addEventListener("load",measure);document.fonts&&document.fonts.ready.then(measure);
 
   let mx=null,my=null;
-  hero.addEventListener("pointermove",e=>{const r=bq.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+  hero.addEventListener("pointermove",e=>{mx=e.clientX-bqL;my=e.clientY-(bqTop-scrollY)});
   hero.addEventListener("pointerleave",()=>{mx=null});
 
   // petals canvas
-  const cv=document.getElementById("petals"),cx=cv.getContext("2d");let CW,CH,petals=[];
-  function csize(){const d=Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0)}
+  const cv=document.getElementById("petals"),cx=cv.getContext("2d");let CW,CH,DPR=1,petals=[],ambN=0,cvHidden=true;
+  cv.style.visibility="hidden"; // an empty full-screen canvas still costs the GPU a full-screen blend every frame, so it hides while there are no petals
+  function csize(){const d=Math.min(2,devicePixelRatio||1);DPR=d;CW=innerWidth;CH=innerHeight;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0)}
   csize();addEventListener("resize",csize);
   const ambCols=HEADS.flatMap(h=>h[6].slice(0,2));
-  function petal(x,y,vx,vy,c,amb){petals.push({x,y,vx,vy,c,amb,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,s:5+Math.random()*7,sw:Math.random()*6.28,life:1})}
-  function burst(h,n,spd){const r=bq.getBoundingClientRect(),px=r.left+h.x,py=r.top+h.y;
+  function petal(x,y,vx,vy,c,amb){petals.push({x,y,vx,vy,c,amb,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,s:5+Math.random()*7,sw:Math.random()*6.28,life:1});if(amb)ambN++}
+  function burst(h,n,spd,sy){const px=bqL+h.x,py=bqTop-sy+h.y;
     for(let i=0;i<n;i++){const a=Math.random()*6.28,v=1.5+Math.random()*spd;petal(px,py,Math.cos(a)*v,Math.sin(a)*v-1.5,h.cols[i%h.cols.length],false)}}
-  function pick(h){if(reduce)return;h.spinV+=(h.spins?540:200)*h.sgn;h.pop=1;burst(h,22,4.5)}
+  function pick(h){if(reduce)return;h.spinV+=(h.spins?540:200)*h.sgn;h.pop=1;burst(h,22,4.5,scrollY)}
 
   let started=reduce,t0=0;
   function start(){if(started)return;started=true;t0=performance.now()}
   addEventListener("na:bloom",start);
   setTimeout(start,document.getElementById("loader")?3200:50);
 
-  let last=performance.now(),ps=0,lastY=scrollY,ambT=0,clearOnce=false;
+  let last=performance.now(),ps=0,lastY=scrollY,ambT=0,clearOnce=false,stemOpW=-1;
+  const growEl=document.getElementById("grow");let growVis=false;
+  if(growEl&&window.IntersectionObserver)new IntersectionObserver(es=>{growVis=es[es.length-1].isIntersecting}).observe(growEl);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),backOut=t=>{const c=1.5;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
   const f1=v=>v.toFixed(1);
   function stemD(a,x,y,k=0){ // gathered stem: crosses at the tie, splays below it, each one a little different
@@ -700,12 +724,12 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   }
   function frame(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
-    const hr=hero.getBoundingClientRect(),visible=hr.bottom>-50&&hr.top<innerHeight;
-    const pRaw=reduce?0:clamp(-hr.top/(hr.height*.85),0,1);ps+=(pRaw-ps)*.14;
-    const dy=scrollY-lastY;lastY=scrollY;
+    const sy=scrollY,hrTop=heroTop-sy,visible=hrTop+heroH>-50&&hrTop<VH; // read once, before this frame writes any styles
+    const pRaw=reduce?0:clamp(-hrTop/(heroH*.85),0,1);ps+=(pRaw-ps)*.14;
+    const dy=sy-lastY;lastY=sy;
     if(visible){
       const sp=ps*ps,stemOp=1-clamp(ps/.3,0,1);
-      gStems.style.opacity=twine.style.opacity=stemOp;
+      if(stemOp!==stemOpW){stemOpW=stemOp;gStems.style.opacity=twine.style.opacity=stemOp}
       const active=mx!==null&&!reduce,sw=reduce?0:1;
       const gAll=started?clamp((now-t0)/1000/1.5,0,1):0,gS=reduce?1:backOut(gAll);
       sprigs.forEach((s,i)=>{
@@ -715,9 +739,10 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
         const ux=Math.sin(A)||.1,uy=-Math.cos(A);ox+=ux*sp*W*1.1;oy+=uy*sp*H*.7-sp*H*.4;rot+=sp*s.sgn*200;
         const x=T.x+(rx+ox-T.x)*gS,y=T.y+(ry+oy-T.y)*gS;
         const radial=Math.atan2(y-T.y,x-T.x)*180/Math.PI;
-        s.el.style.transform=`translate(${f1(x-s.ax*s.w)}px,${f1(y-s.ay*s.h)}px) rotate(${f1(radial-s.dir+rot)}deg) scale(${(Math.min(1,gAll*1.3)*(1-sp*.2)).toFixed(3)})`;
-        s.el.style.opacity=1-clamp((ps-.45)/.45,0,1);
-        if(s.stem)s.stem.setAttribute("d",stemD(A,x,y,s.stem._k));
+        const sop=1-clamp((ps-.45)/.45,0,1);
+        if(sop>0||s.op!==0)s.el.style.transform=`translate(${f1(x-s.ax*s.w)}px,${f1(y-s.ay*s.h)}px) rotate(${f1(radial-s.dir+rot)}deg) scale(${(Math.min(1,gAll*1.3)*(1-sp*.2)).toFixed(3)})`;
+        if(s.op!==sop){s.op=sop;s.el.style.opacity=sop}
+        if(s.stem&&stemOp>0)s.stem.setAttribute("d",stemD(A,x,y,s.stem._k)); // stems are invisible at 0, so skip redrawing them
       });
       heads.forEach((h,i)=>{
         if(started&&h.g<1&&(now-t0)/1000>h.delay)h.g=clamp(h.g+dt/1.1,0,1);
@@ -735,23 +760,27 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
         h.spin+=h.spinV*dt;h.spinV*=Math.pow(.04,dt);h.pop=Math.max(0,h.pop-dt*2.5);
         const x=T.x+(rx+ox-T.x)*gE,y=T.y+(ry+oy-T.y)*gE;h.x=x;h.y=y;
         const s=sc*Math.min(1,h.g*1.15)*(1+h.pop*.25);
-        h.el.style.transform=`translate(${f1(x-h.size/2)}px,${f1(y-h.size/2)}px) rotate(${f1(rot+h.spin)}deg) scale(${s.toFixed(3)})`;
-        h.el.style.opacity=op;h.el.style.pointerEvents=op<.2?"none":"";
-        h.stem.setAttribute("d",stemD(A,x,y,h.stem._k));
+        if(op>0||h.op!==0)h.el.style.transform=`translate(${f1(x-h.size/2)}px,${f1(y-h.size/2)}px) rotate(${f1(rot+h.spin)}deg) scale(${s.toFixed(3)})`;
+        if(h.op!==op){h.op=op;h.el.style.opacity=op}
+        const pe=op<.2?"none":"";if(h.pe!==pe){h.pe=pe;h.el.style.pointerEvents=pe}
+        if(stemOp>0)h.stem.setAttribute("d",stemD(A,x,y,h.stem._k));
       });
-      if(!reduce&&started&&ps>.01&&ps<.9&&Math.abs(dy)>1){const n=Math.min(5,Math.ceil(Math.abs(dy)/14));for(let k=0;k<n;k++)burst(heads[(Math.random()*heads.length)|0],1,2+Math.abs(dy)*.05)}
+      if(!reduce&&started&&ps>.01&&ps<.9&&Math.abs(dy)>1){const n=Math.min(5,Math.ceil(Math.abs(dy)/14));for(let k=0;k<n;k++)burst(heads[(Math.random()*heads.length)|0],1,2+Math.abs(dy)*.05,sy)}
     }
-    const growEl=document.getElementById("grow"),gr=growEl?growEl.getBoundingClientRect():{top:9e9,bottom:-1};
-    const ambOn=!reduce&&(visible||(gr.top<innerHeight&&gr.bottom>0));
-    if(ambOn){ambT+=dt;const target=innerWidth<700?12:20;if(petals.filter(p=>p.amb).length<target&&ambT>.28){ambT=0;petal(Math.random()*CW,-20,(Math.random()-.5)*.4,.4+Math.random()*.6,ambCols[(Math.random()*ambCols.length)|0],true)}}
+    const ambOn=!reduce&&(visible||growVis);
+    if(ambOn){ambT+=dt;const target=CW<700?12:20;if(ambN<target&&ambT>.28){ambT=0;petal(Math.random()*CW,-20,(Math.random()-.5)*.4,.4+Math.random()*.6,ambCols[(Math.random()*ambCols.length)|0],true)}}
     if(petals.length){
+      if(cvHidden){cvHidden=false;cv.style.visibility=""}
       cx.clearRect(0,0,CW,CH);clearOnce=true;
       for(let i=petals.length-1;i>=0;i--){const p=petals[i];p.sw+=.03;
         if(p.amb){p.x+=p.vx+Math.sin(p.sw)*.6;p.y+=p.vy}else{p.vy+=.06;p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin(p.sw)*.4;p.y+=p.vy;p.life-=.004}
         p.y-=dy*(p.amb?.15:.5);p.r+=p.vr;
-        if(p.y>CH+30||p.life<=0||p.x<-40||p.x>CW+40||(p.amb&&!ambOn&&p.y>CH*.6)){petals.splice(i,1);continue}
-        cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=p.amb?.55:Math.min(1,p.life*1.4)*.85;cx.fillStyle=p.c;cx.beginPath();cx.ellipse(0,0,p.s*.45,p.s,0,0,6.283);cx.fill();cx.restore()}
-    }else if(clearOnce){cx.clearRect(0,0,CW,CH);clearOnce=false}
+        if(p.y>CH+30||p.life<=0||p.x<-40||p.x>CW+40||(p.amb&&!ambOn&&p.y>CH*.6)){if(p.amb)ambN--;petals.splice(i,1);continue}
+        // one setTransform per petal (same maths as translate + rotate) instead of save/restore
+        const co=Math.cos(p.r)*DPR,si=Math.sin(p.r)*DPR;cx.setTransform(co,si,-si,co,p.x*DPR,p.y*DPR);
+        cx.globalAlpha=p.amb?.55:Math.min(1,p.life*1.4)*.85;cx.fillStyle=p.c;cx.beginPath();cx.ellipse(0,0,p.s*.45,p.s,0,0,6.283);cx.fill()}
+      cx.setTransform(DPR,0,0,DPR,0,0);cx.globalAlpha=1;
+    }else if(clearOnce){cx.clearRect(0,0,CW,CH);clearOnce=false;cvHidden=true;cv.style.visibility="hidden"}
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -774,7 +803,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     if(el.querySelector(".fill"))return;
     const id=el.dataset.img,src=IMAGES[id];
     const f=document.createElement("div");f.className="fill";
-    if(src){f.style.backgroundImage=`url("${src}")`;el.classList.add("has-img")}
+    // the full shorthand, so the colour themes (.t1 to .t6, which reset size and position) can't make the photo tile at its natural size
+    if(src){f.style.background=`url("${src}") center/cover no-repeat`;el.classList.add("has-img")}
     el.prepend(f);
     if(!src){
       el.insertAdjacentHTML("beforeend",bloomSVG+`<div class="tag"><b>${id}</b><span>${el.dataset.hint||""}<br>${el.dataset.size||""}</span></div>`);
@@ -867,6 +897,12 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
 
   document.querySelectorAll(".ph[data-img]").forEach(fillPh);
 
+  // Looping CSS animations (spinning blooms, pulsing hints) rest while their box is off screen. They pick up where they left off.
+  if(window.IntersectionObserver){
+    const offIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("off",!e.isIntersecting)),{rootMargin:"200px"});
+    document.querySelectorAll(".ph,.flip,#bq").forEach(el=>offIO.observe(el));
+  }
+
   // forms
   document.querySelectorAll(".flip").forEach(f=>{
     f.addEventListener("click",e=>{if(e.target.closest("a"))return;f.classList.toggle("on")});
@@ -883,6 +919,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   const hasG=window.gsap&&window.ScrollTrigger;
   if(reduce||!hasG){loader.remove();document.querySelectorAll(".story .w").forEach(w=>w.style.opacity=1);return}
   gsap.registerPlugin(ScrollTrigger);
+  // phones: showing or hiding the address bar no longer triggers a full ScrollTrigger recalculation mid-scroll
+  ScrollTrigger.config({ignoreMobileResize:true});
 
   // smooth scroll with ease-out
   let lenis=null;
@@ -906,7 +944,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   const cur=document.getElementById("cursor");
   if(matchMedia("(hover:hover)").matches){
     const xTo=gsap.quickTo(cur,"x",{duration:.45,ease:"power3"}),yTo=gsap.quickTo(cur,"y",{duration:.45,ease:"power3"});
-    addEventListener("pointermove",e=>{xTo(e.clientX);yTo(e.clientY);cur.style.opacity=1});
+    let curOn=false;
+    addEventListener("pointermove",e=>{xTo(e.clientX);yTo(e.clientY);if(!curOn){curOn=true;cur.style.opacity=1}});
     document.querySelectorAll(".view,.flip,.book,.head").forEach(el=>{
       const label=el.classList.contains("head")?"Pick":el.classList.contains("flip")?"Turn":el.classList.contains("book")?"Flip":"View";
       el.addEventListener("pointerenter",()=>{cur.querySelector("span").textContent=label;cur.classList.add("big")});
@@ -934,18 +973,45 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   const mm=gsap.matchMedia();
 
   // GROW: small arch frame grows to full screen
+  // Performance: the frame still grows exactly as before, but the heavy layers inside it (the photo or gradient, and the shade)
+  // keep one fixed full-screen size and are scaled with transforms to match the frame. Before, they were resized and redrawn
+  // from scratch on every frame of the scroll.
   mm.add("(min-width:1px)",()=>{
-    const tl=gsap.timeline({scrollTrigger:{trigger:"#grow",start:"top top",end:"+=130%",pin:true,scrub:1}});
+    const growEl=document.getElementById("grow"),frame=document.getElementById("growFrame"),fill=frame.querySelector(".fill"),shade=document.getElementById("growShade");
+    const gf={s:1.35};let BW=1,BH=1,CWg=1,IW=0,IH=0,K=1,img=null;
+    const bg=fill?fill.style.backgroundImage:"";
+    if(bg&&bg!=="none"){ // a real photo: move it onto its own layer so it keeps the same cover framing at every frame size
+      img=document.createElement("div");img.className="gimg";img.style.backgroundImage=bg;fill.style.backgroundImage="none";fill.prepend(img);
+      const probe=new Image();probe.onload=()=>{IW=probe.naturalWidth;IH=probe.naturalHeight;base();place()};probe.src=bg.replace(/^url\(["']?/,"").replace(/["']?\)$/,"");
+    }
+    function base(){ // measured only on setup and refresh
+      BW=innerWidth;BH=innerHeight;CWg=growEl.clientWidth||BW;
+      if(fill)Object.assign(fill.style,{inset:"auto",left:"50%",top:"50%",width:1.24*BW+"px",height:1.24*BH+"px",marginLeft:-.62*BW+"px",marginTop:-.62*BH+"px"});
+      Object.assign(shade.style,{inset:"auto",left:"50%",top:"50%",width:BW+"px",height:BH+"px",marginLeft:-.5*BW+"px",marginTop:-.5*BH+"px"});
+      if(img&&IW){K=Math.max(1.24*BW/IW,1.24*BH/IH);Object.assign(img.style,{width:IW*K+"px",height:IH*K+"px",marginLeft:-IW*K/2+"px",marginTop:-IH*K/2+"px"})}
+    }
+    function place(){ // the frame's real size (its CSS min-width and max-width still apply), without asking the browser for layout
+      const w=Math.max(220,Math.min(parseFloat(frame.style.width)||0,CWg)),h=parseFloat(frame.style.height)||0,sx=gf.s*w/BW,sy=gf.s*h/BH;
+      if(fill)fill.style.transform=`scale(${sx},${sy})`;
+      shade.style.transform=`scale(${w/BW},${h/BH})`;
+      if(img&&IW){const u=gf.s*1.24*Math.max(w/IW,h/IH)/K;img.style.transform=`scale(${u/sx},${u/sy})`}
+    }
+    const tl=gsap.timeline({scrollTrigger:{trigger:"#grow",start:"top top",end:"+=130%",pin:true,scrub:1,onRefresh:()=>{base();place()}},onUpdate:place});
     tl.fromTo("#growFrame",{width:()=>Math.min(innerWidth*.34,420)+"px",height:()=>innerHeight*.46+"px",borderRadius:"200px 200px 6px 6px"},
                            {width:()=>innerWidth+"px",height:()=>innerHeight+"px",borderRadius:"0px 0px 0px 0px",ease:"power2.inOut"})
-      .fromTo("#growFrame .fill",{scale:1.35},{scale:1,ease:"none"},0)
+      .fromTo(gf,{s:1.35},{s:1,ease:"none"},0)
       .to("#growShade",{opacity:1,ease:"none"},.4)
       .fromTo("#growOver > *",{y:80,autoAlpha:0},{y:0,autoAlpha:1,stagger:.08,ease:"power3.out"},.55);
+    base();place();
   });
 
   // marquee driven by scroll velocity and direction
-  const marq=document.getElementById("marq");let mx=0,dir=1;
-  gsap.ticker.add(()=>{const v=lenis?lenis.velocity:0;if(v>.1)dir=1;else if(v<-.1)dir=-1;mx-=(.6+Math.min(Math.abs(v)*.4,10))*dir;const w=marq.scrollWidth/3;if(mx<-w)mx+=w;if(mx>0)mx-=w;marq.style.transform=`translateX(${mx}px)`});
+  // its width is measured only when it changes (reading scrollWidth every frame forced a layout each frame),
+  // and the style is only written while the strip is on screen (the position keeps counting either way)
+  const marq=document.getElementById("marq");let mx=0,dir=1,mW=marq.scrollWidth/3,mVis=true;
+  if(window.ResizeObserver)new ResizeObserver(()=>{mW=marq.scrollWidth/3}).observe(marq);
+  if(window.IntersectionObserver)new IntersectionObserver(es=>{mVis=es[es.length-1].isIntersecting},{rootMargin:"200px 0px"}).observe(marq.parentElement);
+  gsap.ticker.add(()=>{const v=lenis?lenis.velocity:0;if(v>.1)dir=1;else if(v<-.1)dir=-1;mx-=(.6+Math.min(Math.abs(v)*.4,10))*dir;const w=mW;if(mx<-w)mx+=w;if(mx>0)mx-=w;if(mVis)marq.style.transform=`translateX(${mx}px)`});
 
   // story words light up as you scroll
   gsap.to("#revealText .w",{opacity:1,stagger:.1,ease:"none",scrollTrigger:{trigger:"#revealText",start:"top 75%",end:"bottom 45%",scrub:true}});
@@ -1005,8 +1071,11 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
 
   // PROCESS: stacked cards shrink and dim as the next one lands
   const sc=gsap.utils.toArray(".scard");
+  // dimming uses a black veil at 18% (the same result as brightness(.82)), which is far cheaper to animate than a filter
   sc.forEach((c,i)=>{if(i===sc.length-1)return;
-    gsap.to(c,{scale:.9+i*.02,filter:"brightness(.82)",ease:"none",scrollTrigger:{trigger:sc[i+1],start:"top bottom",end:"top 20%",scrub:true}});
+    const dim=document.createElement("div");dim.className="dim";c.appendChild(dim);
+    gsap.timeline({scrollTrigger:{trigger:sc[i+1],start:"top bottom",end:"top 20%",scrub:true}})
+      .to(c,{scale:.9+i*.02,ease:"none"},0).to(dim,{opacity:.18,ease:"none"},0);
   });
 
   // VOICES: two rows drifting opposite ways with scroll
