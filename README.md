@@ -12,6 +12,7 @@ Open `index.html` in a browser to view it. It needs an internet connection for i
 | `flowers/` | Watercolor flower heads, sprigs and leaves used by the "living bouquet" in the hero |
 | `photos/` | Every photo on the site as WebP, named by its code (H1.webp, P1.webp and so on), sized for sharp screens |
 | `photos/1x/` | Lighter copies of the same photos for ordinary screens |
+| `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` | The four-petal flower mark from the logo, for browser tabs and phone home screens |
 | `notes/image-list.md` | Where each photo code goes on the site, with minimum sizes |
 | `notes/image-prompts.md` | Image-generation prompts for every placeholder photo |
 
@@ -29,6 +30,14 @@ The bouquet's flowers are set in the `HEADS` and `SPRIGS` arrays in the same scr
 - **Shop books.** Each product is a page in a small catalogue. On a computer the bottom corner peels back toward the cursor, and the book tilts with it. A click (or Enter) turns the page over the details underneath. On touch screens the corner stays slightly lifted as a hint.
 - **Sections in and out.** Blocks slide in from different sides as they arrive and drift out again as they leave. The coloured bands grow from a smaller card.
 - **Hover and click.** Buttons lean toward the cursor, photos drift inside their frames, and a click sends a few petals off from the cursor.
+
+## Type and layout rules
+
+- Headlines use one typeface and one style (Gloock, upright). Don't mix an italic or a second font into a headline.
+- Fonts: Gloock for headlines and quotes, Instrument Sans for text, DM Mono for small labels, Caveat for handwriting (polaroid backs and journal notes).
+- Section heads stack: the headline, then one short line under it. Small uppercase labels above a headline are kept to two on the page (Shop and the booking section).
+- Corners: buttons, chips and tags are pills; panels are 10px; inputs 8px; photos 4px. Books, journal pages and polaroids keep their own paper corners.
+- Ranges use a plain hyphen (Mar-Apr, 2-6 pm). No en or em dashes in the copy.
 
 ## Keeping it smooth
 

@@ -5,11 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ninth Acre Flowers: seasonal flowers grown on the stony ninth acre of an old pear orchard.">
 <title>Ninth Acre Flowers</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#eeebf0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#150d18" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap">
 <style>
 /* Layout: an orchard-edge journal. Oversized serif wordmark, photos that float and drift like loose prints on a table,
    pinned scenes that grow, slide sideways and stack, one book you can page through. */
@@ -27,7 +32,6 @@
   --butter:#efd27a;
   --plum:#7a3b63;
   --display:"Gloock","Bodoni 72","Didot",Georgia,serif;
-  --italic:"Instrument Serif","Iowan Old Style",Georgia,serif;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --hand:"Caveat","Bradley Hand","Segoe Print",cursive;
@@ -51,7 +55,6 @@ h2{font-size:clamp(2.4rem,6vw,5.2rem);letter-spacing:-.01em}
 h3{font-size:clamp(1.5rem,2.4vw,2rem)}
 p{margin:0}
 a{color:inherit}
-.it{font-family:var(--italic);font-style:italic;font-weight:400}
 .mono{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase}
 .wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 section{position:relative}
@@ -80,12 +83,6 @@ main,footer{overflow-x:clip}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-37px,21px)}40%{transform:translate(44px,-63px)}60%{transform:translate(-71px,-12px)}80%{transform:translate(29px,55px)}100%{transform:translate(0,0)}}
 .progress{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:80;will-change:transform}
 
-/* cursor */
-.cursor{position:fixed;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--accent);pointer-events:none;z-index:95;transform:translate(-50%,-50%);display:grid;place-items:center;color:var(--accent-ink);font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;transition:width .4s var(--ease),height .4s var(--ease),opacity .3s;opacity:0}
-.cursor.big{width:86px;height:86px}
-.cursor span{opacity:0;transition:opacity .2s}
-.cursor.big span{opacity:1}
-@media (hover:none){.cursor{display:none}}
 
 /* loader */
 .loader{position:fixed;inset:0;z-index:100;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 24px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
@@ -107,6 +104,8 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .nav ul a:hover::after{transform:scaleX(1);transform-origin:left}
 @media (max-width:860px){.nav ul{display:none}}
 
+/* Corners: buttons, chips and tags are pills; panels (review cards, process cards, the inquiry form) are 10px;
+   inputs are 8px; photos are 4px. Paper objects (books, journal pages, polaroids) keep their own near-square corners. */
 /* image placeholders */
 .ph{position:relative;overflow:hidden;background:var(--surface);border-radius:4px}
 .ph .fill{position:absolute;inset:-12%;background-size:cover;background-position:center;will-change:transform}
@@ -125,7 +124,7 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .ph .bloom{position:absolute;right:12%;top:14%;width:34%;max-width:140px;aspect-ratio:1;opacity:.35;z-index:1;animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* looping animations rest while their box is off screen (toggled by an IntersectionObserver); nobody can see the difference */
-.off .bloom,.off.bloom,.off .hint,.off .bq-hint i{animation-play-state:paused}
+.off .bloom,.off.bloom,.off .hint{animation-play-state:paused}
 /* photos fade in over their colour placeholder once decoded */
 .ph .fill .photo{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .9s var(--ease)}
 .ph .fill .photo.in{opacity:1}
@@ -148,9 +147,7 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
 .hero h1 .ch{display:inline-block;will-change:transform}
 .hero h1 .l2{padding-left:.5em}
-.hero h1 .amp{font-family:var(--italic);font-style:italic;color:var(--accent);font-size:.42em;letter-spacing:0;vertical-align:.9em;margin-right:.1em}
-.hero .sub{font-family:var(--italic);font-style:italic;font-size:clamp(1.3rem,2.2vw,1.9rem);max-width:24ch;line-height:1.2}
-.hero .meta{display:flex;gap:1.6rem;flex-wrap:wrap;color:var(--muted)}
+.hero .sub{font-family:var(--display);font-size:clamp(1.15rem,1.8vw,1.5rem);max-width:28ch;line-height:1.3}
 .hero .ctas{display:flex;gap:.7rem;flex-wrap:wrap}
 .bq{position:relative;height:min(86svh,800px);min-height:480px;width:100%;touch-action:pan-y}
 .bq svg.stems{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform}
@@ -165,7 +162,6 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .head svg,.head img{width:100%;height:100%;display:block;object-fit:contain}
 .head:focus-visible{outline:2px dashed var(--accent);outline-offset:4px;border-radius:50%}
 .bq-hint{position:absolute;right:0;bottom:1%;z-index:5;color:var(--muted);display:flex;align-items:center;gap:.6rem}
-.bq-hint i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
 @media (max-width:860px){.hero{padding-block:5.5rem 2rem}.hero-in{grid-template-columns:1fr}.bq{height:min(70svh,580px);min-height:420px}.hero h1{font-size:clamp(4rem,20vw,8rem)}.bq-hint{right:auto;left:0}}
 
 /* GROW */
@@ -182,8 +178,8 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .marquee{overflow:hidden;border-block:1px solid var(--line);padding-block:1.2rem;background:var(--paper)}
 .marquee .track{display:flex;width:max-content;gap:2.5rem;font-family:var(--display);font-size:clamp(2rem,5vw,4rem);white-space:nowrap;will-change:transform}
 .marquee .track span{display:inline-flex;align-items:center;gap:2.5rem}
-.marquee .track em{font-family:var(--italic);color:var(--accent)}
-.marquee .track svg{width:.6em;height:.6em}
+.marquee .track em{font-style:normal;color:var(--accent)}
+.marquee .track img{width:.8em;height:.8em;object-fit:contain}
 
 /* STORY */
 .story{padding-block:9rem 6rem}
@@ -211,8 +207,8 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 
 /* SEASON: polaroids pegged to a rope. The rope is one SVG path; each print swings from its peg (spring physics in JS). */
 .season{background:var(--ink);color:var(--bg);overflow:hidden}
-.season .shead{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap;padding-block:clamp(3rem,9svh,6rem) .6rem}
-.season .shead p{max-width:36ch;color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.season .shead{padding-block:clamp(3rem,9svh,6rem) .6rem}
+.season .shead p{max-width:60ch;margin-top:.9rem;color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
 .htrack{position:relative;display:flex;align-items:flex-start;gap:clamp(2.2rem,4.5vw,4rem);padding:88px 14vw 4.5rem max(28px,env(safe-area-inset-left,0px),5vw);width:max-content;will-change:transform}
 .rope{position:absolute;left:0;top:0;height:220px;overflow:visible;pointer-events:none}
 .rope .r1{fill:none;stroke:#b48c62;stroke-width:2.6;stroke-linecap:round}
@@ -246,8 +242,10 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 
 /* SHOP: each product is a small book. Hover peels the page corner toward the cursor; a click turns the page over. */
 .shop{padding-block:8rem}
-.sec-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap;margin-bottom:3.5rem}
-.sec-head p{max-width:38ch;color:var(--muted)}
+/* section heads: headline, then one short line under it (never a paragraph floating off to the right) */
+.sec-head{margin-bottom:3.5rem}
+.sec-head .mono{margin-bottom:.9rem}
+.sec-head p{max-width:60ch;color:var(--muted);margin-top:1.1rem}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6rem 2.2rem;perspective:1800px}
 .bk-wrap{position:relative;z-index:1}
 .bk-wrap.open{z-index:6}
@@ -275,7 +273,6 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .bk-cap{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.75rem 2px .9rem}
 .bk-cap h3{font-size:clamp(1.4rem,2vw,1.75rem)}
 .bk-cap .price{font:500 .76rem var(--mono);background:var(--ink);color:var(--bg);padding:.3rem .6rem;border-radius:99px;white-space:nowrap}
-.bk-num{position:absolute;left:30px;top:22px;z-index:3;background:var(--paper);padding:.2rem .5rem;border-radius:2px;color:var(--muted)}
 .bk-curl{position:absolute;right:0;bottom:0;width:0;height:0;z-index:5;pointer-events:none;clip-path:polygon(0 0,100% 0,0 100%);
   background:linear-gradient(to top left,transparent 50%,#cfc5bb 50%,#efe9e2 66%,#fffdf9 100%)}
 .bk-curl::after{content:"";position:absolute;inset:0;background:linear-gradient(to top left,transparent 50%,rgba(0,0,0,.18) 50%,transparent 62%)}
@@ -300,7 +297,7 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .page .foot .mono{color:var(--muted);font-size:.66rem}
 .page.notes{padding:clamp(1rem,3vw,2.4rem);gap:1rem;background-image:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--line) 70%,transparent) 31px 32px)}
 .page.notes h4{font-size:clamp(1.6rem,3.2vw,2.8rem)}
-.page.notes p{font-family:var(--italic);font-style:italic;font-size:clamp(1rem,1.7vw,1.35rem);line-height:1.6}
+.page.notes p{font-family:var(--hand);font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.3}
 .page.notes .mono{color:var(--accent)}
 .page.cover{background:var(--ink);color:var(--bg);justify-content:space-between;padding:clamp(1.2rem,3vw,2.4rem)}
 .page.cover h4{font-size:clamp(2.2rem,5vw,4.2rem);line-height:.95}
@@ -318,7 +315,7 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
   .book{--pw:min(88vw,420px);transform:translateX(calc(var(--pw)*-.5)) rotateX(4deg)}
   .book.open,.book.end{transform:translateX(calc(var(--pw)*-.5)) rotateX(4deg)}
   .leaf.turned{opacity:0;transition:transform 1.25s var(--ease),opacity .3s .9s}
-  .leaf .mnote{display:block;font-family:var(--italic);font-style:italic;font-size:.98rem;line-height:1.4;padding-top:.5rem;color:var(--muted)}
+  .leaf .mnote{display:block;font-family:var(--hand);font-size:1.2rem;line-height:1.25;padding-top:.5rem;color:var(--muted)}
 }
 
 /* WORK showcases */
@@ -344,8 +341,7 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .scard:nth-child(3){background:var(--butter)}
 .scard:nth-child(4){background:var(--ink);color:var(--bg)}
 .scard:nth-child(2),.scard:nth-child(3){color:#26152c}
-.scard .txt{padding:clamp(1.4rem,4vw,3.4rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem}
-.scard .step{font-family:var(--display);font-size:clamp(4rem,9vw,8rem);line-height:.8}
+.scard .txt{padding:clamp(1.4rem,4vw,3.4rem);display:flex;flex-direction:column;justify-content:flex-start;gap:2rem}
 .scard h3{font-size:clamp(2rem,4vw,3.4rem)}
 .scard p{max-width:36ch;opacity:.8;margin-top:1rem}
 .scard .ph{border-radius:0;min-height:260px}
@@ -355,11 +351,11 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 /* VOICES */
 .voices{padding-block:7rem;overflow:hidden}
 .vrow{display:flex;gap:1.4rem;width:max-content;will-change:transform;padding-block:.8rem}
-.vcard{width:min(400px,80vw);flex:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:1.6rem;display:flex;flex-direction:column;gap:1.2rem;transition:transform .6s var(--ease)}
+.vcard{width:min(400px,80vw);flex:none;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.6rem;display:flex;flex-direction:column;gap:1.2rem;transition:transform .6s var(--ease)}
 .vcard:nth-child(3n+1){transform:rotate(-1.4deg)}
 .vcard:nth-child(3n+2){transform:rotate(1deg)}
 .vcard:hover{transform:rotate(0) translateY(-6px) scale(1.02)}
-.vcard p{font-family:var(--italic);font-style:italic;font-size:1.35rem;line-height:1.35}
+.vcard p{font-family:var(--display);font-size:1.2rem;line-height:1.4}
 .vcard .who{display:flex;align-items:center;gap:.8rem;font-size:.88rem;color:var(--muted)}
 .vcard .who .ph{width:42px;height:42px;border-radius:50%;flex:none}
 .vcard .who .ph .tag{display:none}
@@ -374,14 +370,14 @@ header.top.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdro
 .cta h2{font-size:clamp(3rem,8vw,7.5rem)}
 .cta .lede{font-size:1.15rem;max-width:34ch;margin-top:1.4rem;opacity:.9}
 .cta .pics{position:relative;height:280px;margin-top:3rem}
-.cta .pics .ph{position:absolute;width:44%;aspect-ratio:4/5;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.cta .pics .ph{position:absolute;width:44%;aspect-ratio:4/5;box-shadow:0 30px 60px -30px rgba(70,20,12,.55)}
 .cta .pics .ph .tag{color:#26152c}
 .cta .pics .x1{left:0;top:0;transform:rotate(-6deg)}
 .cta .pics .x2{left:34%;top:30px;transform:rotate(5deg)}
 form.inq{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;background:var(--paper);color:var(--ink);padding:clamp(1.2rem,3vw,2.2rem);border-radius:10px}
 form.inq .full{grid-column:1/-1}
 form.inq label{display:flex;flex-direction:column;gap:.35rem;font-size:.82rem;font-weight:500}
-form.inq input,form.inq select,form.inq textarea{font:inherit;font-size:1rem;padding:.75rem .85rem;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .3s}
+form.inq input,form.inq select,form.inq textarea{font:inherit;font-size:1rem;padding:.75rem .85rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .3s}
 form.inq input:focus,form.inq select:focus,form.inq textarea:focus{border-color:var(--accent);outline:none}
 form.inq textarea{min-height:110px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -399,14 +395,16 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
 .fgrid ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45rem}
 .fgrid a{text-decoration:none}
 .fgrid a:hover{color:var(--accent)}
-.news{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
-.news input{flex:1;min-width:0;font:inherit;padding:.7rem 1rem;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);border-radius:99px;background:transparent;color:var(--bg)}
+.news-label{display:block;margin-top:1.4rem;font-size:.85rem;opacity:.75}
+.news{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
+.news input{flex:1;min-width:0;font:inherit;padding:.7rem 1rem;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);border-radius:8px;background:transparent;color:var(--bg)}
 .news .btn{border-color:var(--bg);color:var(--bg)}
 .news .btn::before{background:var(--bg)}
 .news .btn:hover{color:var(--ink)}
 .wordmark{font-family:var(--display);font-size:clamp(4rem,21vw,20rem);line-height:.8;letter-spacing:-.04em;margin-top:4rem;display:flex;justify-content:center;white-space:nowrap;user-select:none}
-.wordmark span{display:inline-block;transition:transform .7s var(--ease),color .4s}
-.wordmark span:hover{transform:translateY(-.12em) rotate(-4deg);color:var(--accent)}
+.wordmark span{display:inline-block}
+.wordmark i{display:inline-block;font-style:normal;transition:transform .7s var(--ease),color .4s}
+.wordmark span:hover i{transform:translateY(-.12em) rotate(-4deg);color:var(--accent)}
 .legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.78rem;color:color-mix(in srgb,var(--bg) 55%,var(--ink));border-top:1px solid color-mix(in srgb,var(--bg) 15%,transparent);padding-top:1.4rem;margin-top:2rem}
 @media (max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.fgrid{grid-template-columns:1fr}}
@@ -421,12 +419,11 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
 
 <div class="loader" id="loader" aria-hidden="true">
   <div class="row mono"><span>Ninth Acre Flowers</span><span>Cut this morning</span></div>
-  <div class="big"><span id="ldnum">0</span><span class="it" style="font-size:.4em">%</span></div>
+  <div class="big"><span id="ldnum">0</span><span style="font-size:.4em">%</span></div>
   <div class="row mono"><span>Opening the gate</span><span>Est. 2016</span></div>
 </div>
 <div class="grain" aria-hidden="true"></div>
 <div class="progress" id="progress" aria-hidden="true"></div>
-<div class="cursor" id="cursor" aria-hidden="true"><span>View</span></div>
 
 <header class="top" id="hdr">
   <div class="wrap nav">
@@ -448,18 +445,17 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     <canvas id="petals" aria-hidden="true"></canvas>
     <div class="wrap hero-in">
       <div class="htext">
-        <div class="meta mono"><span>Flower farm &amp; studio</span><span>Est. 2016</span><span>Cut at 4:30 am</span></div>
-        <h1 aria-label="Ninth Acre"><span class="line l1" data-split>Ninth</span><span class="line l2"><span class="amp">the</span><span data-split>Acre</span></span></h1>
-        <p class="sub hero-sub">Flowers grown on the stony strip of an old pear orchard, and carried to your table the same day.</p>
+        <h1 aria-label="Ninth Acre"><span class="line l1" data-split>Ninth</span><span class="line l2"><span data-split>Acre</span></span></h1>
+        <p class="sub hero-sub">Flowers from the stony end of an old pear orchard, cut the same morning they reach your table.</p>
         <div class="ctas hero-cta">
           <a class="btn solid" href="#shop" data-link>Shop this week's stems <span class="arr">→</span></a>
           <a class="btn" href="#story" data-link>Read our story</a>
         </div>
       </div>
-      <div class="bq" id="bq" aria-label="Interactive bouquet. Move over the flowers, or tap one.">
+      <div class="bq" id="bq" aria-label="Interactive bouquet. Hover over the flowers, or tap one.">
         <svg class="stems" id="stems" aria-hidden="true"></svg>
         <div class="heads" id="heads"></div>
-        <div class="bq-hint mono"><i></i><span>Move over the flowers · tap one</span></div>
+        <div class="bq-hint mono"><span>Hover over the flowers, or tap one</span></div>
       </div>
     </div>
   </section>
@@ -471,9 +467,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
       <div class="shade" id="growShade"></div>
     </div>
     <div class="over" id="growOver">
-      <div class="mono">The ninth acre, early June</div>
-      <h2>Grown here,<br><span class="it">not flown in.</span></h2>
-      <p>Every stem you buy from us came out of this ground, usually that morning.</p>
+      <h2>Grown on this acre</h2>
+      <p>Nothing is flown in. Most stems you buy from us were still in the ground at sunrise.</p>
     </div>
   </section>
 
@@ -483,15 +478,14 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   <section class="story wrap" id="story">
     <div class="story-grid">
       <div class="stick">
-        <div class="mono" data-r="left">Where it started</div>
         <div class="year" data-r="down">2016</div>
-        <div class="mono" style="margin-top:1rem;color:var(--muted)" data-r="right">Row nine · the one too stony for pears</div>
+        <div class="mono" style="margin-top:1rem;color:var(--muted)" data-r="right">Row nine, the one too stony for pears</div>
       </div>
       <div>
         <p class="reveal-text" id="revealText">Every orchard has a strip nobody wants. Ours was the ninth acre, all rocks and thistle, the one row my grandfather never planted. In the spring of 2016 we dug in two hundred dahlia tubers to see what would happen. Nearly all of them bloomed.</p>
         <div class="body">
           <p data-r="up">We sold that first harvest from a borrowed card table at the end of the lane, in jam jars, for whatever people dropped in the tin. By August a florist from town was driving out twice a week.</p>
-          <p data-r="up">Ten years on we grow more than sixty varieties without sprays, cut them before the sun is up, and arrange them in a studio built from the orchard's old packing shed.</p>
+          <p data-r="up">Ten years on we grow more than sixty varieties without sprays. We cut them before sunrise and arrange them in the orchard's old packing shed, which is now our studio.</p>
         </div>
       </div>
     </div>
@@ -515,8 +509,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   <section class="season" id="season">
     <div class="wrap shead">
       <div>
-        <div class="mono" style="color:var(--butter)" data-r="left">What's blooming</div>
-        <h2 data-r="up">The season,<br><span class="it">row by row</span></h2>
+        <h2 data-r="up">The season, row by row</h2>
       </div>
       <p data-r="right">We don't import to fill gaps. When a flower is over, it's over until next year, and something else takes its place.</p>
     </div>
@@ -524,34 +517,34 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     <div class="htrack" id="htrack">
       <svg class="rope" id="rope" aria-hidden="true"><path class="r1"/><path class="r2"/></svg>
       <article class="pol" style="--dy:0px"><div class="pol-swing"><span class="peg" aria-hidden="true"></span>
-        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Ranunculus, Mar – Apr. Turn over for notes">
-          <div class="pol-face pol-front"><div class="ph t1" data-img="G1" data-hint="Season · ranunculus" data-size="1200×1500"></div><div class="pol-cap">Ranunculus<span>Mar – Apr</span></div></div>
-          <div class="pol-face pol-back"><div class="mono">Row 4 · Mar – Apr</div><h3>Ranunculus</h3><p>Layered like crepe paper. The first big flush of the year, and the one that sells out first.</p><div class="stamp">Ninth<br>Acre<br>G1</div></div>
+        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Ranunculus, Mar-Apr. Turn over for notes">
+          <div class="pol-face pol-front"><div class="ph t1" data-img="G1" data-hint="Season · ranunculus" data-size="1200×1500"></div><div class="pol-cap">Ranunculus<span>Mar-Apr</span></div></div>
+          <div class="pol-face pol-back"><div class="mono">Row 4 · Mar-Apr</div><h3>Ranunculus</h3><p>Layered like crepe paper. The first big flush of the year, and the one that sells out first.</p><div class="stamp">Ninth<br>Acre<br>G1</div></div>
         </div></div></article>
       <article class="pol" style="--dy:34px"><div class="pol-swing"><span class="peg" aria-hidden="true"></span>
-        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Sweet peas, May – Jun. Turn over for notes">
-          <div class="pol-face pol-front"><div class="ph t3" data-img="G2" data-hint="Season · sweet peas" data-size="1200×1500"></div><div class="pol-cap">Sweet peas<span>May – Jun</span></div></div>
-          <div class="pol-face pol-back"><div class="mono">Row 7 · May – Jun</div><h3>Sweet peas</h3><p>Picked every other day or they stop flowering. Worth it for the scent alone.</p><div class="stamp">Ninth<br>Acre<br>G2</div></div>
+        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Sweet peas, May-Jun. Turn over for notes">
+          <div class="pol-face pol-front"><div class="ph t3" data-img="G2" data-hint="Season · sweet peas" data-size="1200×1500"></div><div class="pol-cap">Sweet peas<span>May-Jun</span></div></div>
+          <div class="pol-face pol-back"><div class="mono">Row 7 · May-Jun</div><h3>Sweet peas</h3><p>Picked every other day or they stop flowering. Worth it for the scent alone.</p><div class="stamp">Ninth<br>Acre<br>G2</div></div>
         </div></div></article>
       <article class="pol" style="--dy:8px"><div class="pol-swing"><span class="peg" aria-hidden="true"></span>
-        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Garden roses, Jun – Jul. Turn over for notes">
-          <div class="pol-face pol-front"><div class="ph t4" data-img="G3" data-hint="Season · garden roses" data-size="1200×1500"></div><div class="pol-cap">Garden roses<span>Jun – Jul</span></div></div>
-          <div class="pol-face pol-back"><div class="mono">Row 2 · Jun – Jul</div><h3>Garden roses</h3><p>Old varieties that open wide and fall apart beautifully on the table.</p><div class="stamp">Ninth<br>Acre<br>G3</div></div>
+        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Garden roses, Jun-Jul. Turn over for notes">
+          <div class="pol-face pol-front"><div class="ph t4" data-img="G3" data-hint="Season · garden roses" data-size="1200×1500"></div><div class="pol-cap">Garden roses<span>Jun-Jul</span></div></div>
+          <div class="pol-face pol-back"><div class="mono">Row 2 · Jun-Jul</div><h3>Garden roses</h3><p>Old varieties that open wide and fall apart beautifully on the table.</p><div class="stamp">Ninth<br>Acre<br>G3</div></div>
         </div></div></article>
       <article class="pol" style="--dy:40px"><div class="pol-swing"><span class="peg" aria-hidden="true"></span>
-        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Cosmos, Jul – Sep. Turn over for notes">
-          <div class="pol-face pol-front"><div class="ph t2" data-img="G4" data-hint="Season · cosmos" data-size="1200×1500"></div><div class="pol-cap">Cosmos<span>Jul – Sep</span></div></div>
-          <div class="pol-face pol-back"><div class="mono">Row 11 · Jul – Sep</div><h3>Cosmos</h3><p>Airy, wild and endless. Our bouquets get looser in late summer.</p><div class="stamp">Ninth<br>Acre<br>G4</div></div>
+        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Cosmos, Jul-Sep. Turn over for notes">
+          <div class="pol-face pol-front"><div class="ph t2" data-img="G4" data-hint="Season · cosmos" data-size="1200×1500"></div><div class="pol-cap">Cosmos<span>Jul-Sep</span></div></div>
+          <div class="pol-face pol-back"><div class="mono">Row 11 · Jul-Sep</div><h3>Cosmos</h3><p>Tall and airy, and they never stop coming. Our bouquets get looser in late summer.</p><div class="stamp">Ninth<br>Acre<br>G4</div></div>
         </div></div></article>
       <article class="pol" style="--dy:4px"><div class="pol-swing"><span class="peg" aria-hidden="true"></span>
-        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Dahlias, Aug – Oct. Turn over for notes">
-          <div class="pol-face pol-front"><div class="ph t6" data-img="G5" data-hint="Season · dahlias" data-size="1200×1500"></div><div class="pol-cap">Dahlias<span>Aug – Oct</span></div></div>
-          <div class="pol-face pol-back"><div class="mono">Row 9 · Aug – Oct</div><h3>Dahlias</h3><p>Where it all started. Two hundred tubers became three thousand.</p><div class="stamp">Ninth<br>Acre<br>G5</div></div>
+        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Dahlias, Aug-Oct. Turn over for notes">
+          <div class="pol-face pol-front"><div class="ph t6" data-img="G5" data-hint="Season · dahlias" data-size="1200×1500"></div><div class="pol-cap">Dahlias<span>Aug-Oct</span></div></div>
+          <div class="pol-face pol-back"><div class="mono">Row 9 · Aug-Oct</div><h3>Dahlias</h3><p>Where it all started. Two hundred tubers became three thousand.</p><div class="stamp">Ninth<br>Acre<br>G5</div></div>
         </div></div></article>
       <article class="pol" style="--dy:28px"><div class="pol-swing"><span class="peg" aria-hidden="true"></span>
-        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Everlastings, Nov – Feb. Turn over for notes">
-          <div class="pol-face pol-front"><div class="ph t5" data-img="G6" data-hint="Season · everlastings" data-size="1200×1500"></div><div class="pol-cap">Everlastings<span>Nov – Feb</span></div></div>
-          <div class="pol-face pol-back"><div class="mono">The rafters · Nov – Feb</div><h3>Everlastings</h3><p>Strawflower, grasses and seed heads, dried in the shed for winter.</p><div class="stamp">Ninth<br>Acre<br>G6</div></div>
+        <div class="pol-card" tabindex="0" role="button" aria-pressed="false" aria-label="Everlastings, Nov-Feb. Turn over for notes">
+          <div class="pol-face pol-front"><div class="ph t5" data-img="G6" data-hint="Season · everlastings" data-size="1200×1500"></div><div class="pol-cap">Everlastings<span>Nov-Feb</span></div></div>
+          <div class="pol-face pol-back"><div class="mono">The rafters · Nov-Feb</div><h3>Everlastings</h3><p>Strawflower, grasses and seed heads, dried in the shed for winter.</p><div class="stamp">Ninth<br>Acre<br>G6</div></div>
         </div></div></article>
     </div>
   </section>
@@ -559,33 +552,33 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   <!-- SHOP -->
   <section class="shop wrap" id="shop">
     <div class="sec-head">
-      <div><div class="mono" data-r="left">Shop</div><h2 data-r="clipUp">Take some <span class="it">home</span></h2></div>
-      <p data-r="right">Each one is a page in our little catalogue. Hover to lift the corner, click or tap to turn the page. Pickup is at the farm gate on Fridays, or local delivery within 11 km.</p>
+      <div class="mono" data-r="left">Shop</div><h2 data-r="clipUp">Take some home</h2>
+      <p data-r="up">Pick up at the farm gate on Fridays, or we deliver within 11 km. Turn a page to see sizes and prices.</p>
     </div>
     <div class="cards" id="cards">
       <div class="bk-wrap" data-r="rise"><div class="bk" tabindex="0" role="button" aria-expanded="false" aria-label="Field Box, from $48/wk. Open for details">
-        <div class="bk-under"><div class="mono">Plate I · Subscription</div><h3>Field Box</h3><p>A weekly armful of whatever's best that morning, wrapped in paper and twine. Join for a month or the whole season.</p><ul><li><span>Market · about 20 stems</span><span>$48</span></li><li><span>Abundant · about 35 stems</span><span>$72</span></li><li><span>Full season, 12 weeks</span><span>save 10%</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Subscribe <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
-        <div class="bk-page"><div class="bk-front"><span class="bk-num mono">Plate I</span><div class="bk-plate"><div class="ph t1" data-img="P1" data-hint="Shop · field box" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Field Box</h3><span class="price">from $48/wk</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
+        <div class="bk-under"><div class="mono">Subscription</div><h3>Field Box</h3><p>A weekly armful of whatever's best that morning, wrapped in paper and twine. Join for a month or the whole season.</p><ul><li><span>Market · about 20 stems</span><span>$48</span></li><li><span>Abundant · about 35 stems</span><span>$72</span></li><li><span>Full season, 12 weeks</span><span>save 10%</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Subscribe <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
+        <div class="bk-page"><div class="bk-front"><div class="bk-plate"><div class="ph t1" data-img="P1" data-hint="Shop · field box" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Field Box</h3><span class="price">from $48/wk</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
       </div></div>
       <div class="bk-wrap" data-r="rise"><div class="bk" tabindex="0" role="button" aria-expanded="false" aria-label="Market Bunch, $28. Open for details">
-        <div class="bk-under"><div class="mono">Plate II · At the gate</div><h3>Market Bunch</h3><p>One variety, a generous bunch, straight from the bucket. Ready to drop into a jar.</p><ul><li><span>Single bunch</span><span>$28</span></li><li><span>Three bunches</span><span>$75</span></li><li><span>Order by</span><span>Thu 6 pm</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Order <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
-        <div class="bk-page"><div class="bk-front"><span class="bk-num mono">Plate II</span><div class="bk-plate"><div class="ph t2" data-img="P2" data-hint="Shop · market bunch" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Market Bunch</h3><span class="price">$28</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
+        <div class="bk-under"><div class="mono">At the gate</div><h3>Market Bunch</h3><p>One variety, a generous bunch, straight from the bucket and ready for a jar.</p><ul><li><span>Single bunch</span><span>$28</span></li><li><span>Three bunches</span><span>$75</span></li><li><span>Order by</span><span>Thu 6 pm</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Order <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
+        <div class="bk-page"><div class="bk-front"><div class="bk-plate"><div class="ph t2" data-img="P2" data-hint="Shop · market bunch" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Market Bunch</h3><span class="price">$28</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
       </div></div>
       <div class="bk-wrap" data-r="rise"><div class="bk" tabindex="0" role="button" aria-expanded="false" aria-label="Studio Vase, from $85. Open for details">
-        <div class="bk-under"><div class="mono">Plate III · Arranged</div><h3>Studio Vase</h3><p>A finished arrangement in a vessel you keep. Our designers pick the palette, or tell us a mood.</p><ul><li><span>Petite</span><span>$85</span></li><li><span>Grand</span><span>$140</span></li><li><span>Local delivery</span><span>$12</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Send one <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
-        <div class="bk-page"><div class="bk-front"><span class="bk-num mono">Plate III</span><div class="bk-plate"><div class="ph t3" data-img="P3" data-hint="Shop · studio vase" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Studio Vase</h3><span class="price">from $85</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
+        <div class="bk-under"><div class="mono">Arranged</div><h3>Studio Vase</h3><p>A finished arrangement in a vessel you keep. Our designers pick the palette, or tell us a mood.</p><ul><li><span>Petite</span><span>$85</span></li><li><span>Grand</span><span>$140</span></li><li><span>Local delivery</span><span>$12</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Send one <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
+        <div class="bk-page"><div class="bk-front"><div class="bk-plate"><div class="ph t3" data-img="P3" data-hint="Shop · studio vase" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Studio Vase</h3><span class="price">from $85</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
       </div></div>
       <div class="bk-wrap" data-r="rise"><div class="bk" tabindex="0" role="button" aria-expanded="false" aria-label="Everlasting Wreath, $110. Open for details">
-        <div class="bk-under"><div class="mono">Plate IV · Dried</div><h3>Everlasting Wreath</h3><p>Dried strawflower, oats and seed heads from our rafters. Lasts a year or more on a dry wall.</p><ul><li><span>40 cm</span><span>$110</span></li><li><span>60 cm</span><span>$165</span></li><li><span>Available</span><span>Oct – Feb</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Reserve <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
-        <div class="bk-page"><div class="bk-front"><span class="bk-num mono">Plate IV</span><div class="bk-plate"><div class="ph t6" data-img="P4" data-hint="Shop · everlasting wreath" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Everlasting Wreath</h3><span class="price">$110</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
+        <div class="bk-under"><div class="mono">Dried</div><h3>Everlasting Wreath</h3><p>Dried strawflower, oats and seed heads from our rafters. Lasts a year or more on a dry wall.</p><ul><li><span>40 cm</span><span>$110</span></li><li><span>60 cm</span><span>$165</span></li><li><span>Available</span><span>Oct-Feb</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Reserve <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
+        <div class="bk-page"><div class="bk-front"><div class="bk-plate"><div class="ph t6" data-img="P4" data-hint="Shop · everlasting wreath" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Everlasting Wreath</h3><span class="price">$110</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
       </div></div>
       <div class="bk-wrap" data-r="rise"><div class="bk" tabindex="0" role="button" aria-expanded="false" aria-label="Cut and Arrange, $95. Open for details">
-        <div class="bk-under"><div class="mono">Plate V · Workshop</div><h3>Cut &amp; Arrange</h3><p>A Saturday morning in the field. Cut your own stems, then arrange them in the shed with one of our designers.</p><ul><li><span>3 hours, all stems included</span><span>$95</span></li><li><span>Group size</span><span>max 12</span></li><li><span>Season</span><span>May – Sep</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Book a seat <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
-        <div class="bk-page"><div class="bk-front"><span class="bk-num mono">Plate V</span><div class="bk-plate"><div class="ph t4" data-img="P5" data-hint="Shop · cut &amp; arrange" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Cut &amp; Arrange</h3><span class="price">$95</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
+        <div class="bk-under"><div class="mono">Workshop</div><h3>Cut &amp; Arrange</h3><p>A Saturday morning in the field. Cut your own stems, then arrange them in the shed with one of our designers.</p><ul><li><span>3 hours, all stems included</span><span>$95</span></li><li><span>Group size</span><span>max 12</span></li><li><span>Season</span><span>May-Sep</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Book a seat <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
+        <div class="bk-page"><div class="bk-front"><div class="bk-plate"><div class="ph t4" data-img="P5" data-hint="Shop · cut &amp; arrange" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Cut &amp; Arrange</h3><span class="price">$95</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
       </div></div>
       <div class="bk-wrap" data-r="rise"><div class="bk" tabindex="0" role="button" aria-expanded="false" aria-label="Gift Card, $25+. Open for details">
-        <div class="bk-under"><div class="mono">Plate VI · Gift</div><h3>Gift Card</h3><p>Good for anything on the farm: boxes, bunches, workshops or a contribution toward wedding flowers.</p><ul><li><span>Amounts</span><span>$25 – $500</span></li><li><span>Delivered</span><span>by email</span></li><li><span>Expires</span><span>never</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Give one <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
-        <div class="bk-page"><div class="bk-front"><span class="bk-num mono">Plate VI</span><div class="bk-plate"><div class="ph t5" data-img="P6" data-hint="Shop · gift card" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Gift Card</h3><span class="price">$25+</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
+        <div class="bk-under"><div class="mono">Gift</div><h3>Gift Card</h3><p>Works for anything on the farm, from a single bunch to part of your wedding flowers.</p><ul><li><span>Amounts</span><span>$25-$500</span></li><li><span>Delivered</span><span>by email</span></li><li><span>Expires</span><span>never</span></li></ul><div class="row"><a class="btn solid" href="#book" data-link>Give one <span class="arr">→</span></a><span class="close">Tap to close</span></div></div>
+        <div class="bk-page"><div class="bk-front"><div class="bk-plate"><div class="ph t5" data-img="P6" data-hint="Shop · gift card" data-size="1000×1300"></div></div><div class="bk-cap"><h3>Gift Card</h3><span class="price">$25+</span></div></div><span class="bk-curl"></span><div class="bk-pback"></div></div>
       </div></div>
     </div>
   </section>
@@ -593,8 +586,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   <!-- FLIPBOOK -->
   <section class="journal" id="journal">
     <div class="wrap sec-head">
-      <div><div class="mono" data-r="left">Field journal</div><h2 data-r="up">A year in <span class="it">six pages</span></h2></div>
-      <p data-r="right">Notes from the farm notebook. Turn the pages with the arrows, by tapping the book, or with your keyboard's arrow keys.</p>
+      <h2 data-r="up">A year in six pages</h2>
+      <p data-r="up">Pages from the farm notebook. Use the arrows below, tap the book, or press your arrow keys to turn them.</p>
     </div>
     <div class="stage" data-r="grow">
       <div class="book" id="book-el"></div>
@@ -609,8 +602,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   <!-- WORK -->
   <section class="work wrap" id="work">
     <div class="sec-head">
-      <div><div class="mono" data-r="left">Weddings &amp; events</div><h2 data-r="clipUp">Recent <span class="it">gatherings</span></h2></div>
-      <p data-r="right">We take on about twenty weddings a year so we can grow for every one of them. Most are within an hour of the farm.</p>
+      <h2 data-r="clipUp">Weddings and events</h2>
+      <p data-r="up">We take on about twenty weddings a year so we can grow for every one of them. Most are within an hour of the farm.</p>
     </div>
     <article class="case a">
       <div class="ph t1 view" data-img="W1" data-hint="Showcase · orchard wedding arch" data-size="1800×1200" data-r="clipR"></div>
@@ -626,28 +619,27 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     </article>
     <article class="case d">
       <div class="ph t6 view" data-img="W4" data-hint="Showcase · bride with bouquet" data-size="1200×1500" data-r="growIn"></div>
-      <div class="txt"><div class="mono" data-r="right">December 2025 · 40 guests</div><h3 data-r="right">Solstice, by candlelight</h3><p data-r="right">A small winter wedding in everlastings, hellebores and dried grasses from the shed rafters.</p><a class="btn" href="#book" data-link style="align-self:flex-start" data-r="right">Plan yours <span class="arr">→</span></a></div>
+      <div class="txt"><div class="mono" data-r="right">December 2025 · 40 guests</div><h3 data-r="right">Solstice, by candlelight</h3><p data-r="right">A small winter wedding in everlastings, hellebores and dried grasses from the shed rafters.</p><a class="btn" href="#book" data-link style="align-self:flex-start" data-r="right">Book the field <span class="arr">→</span></a></div>
     </article>
   </section>
 
   <!-- PROCESS -->
   <section class="process" id="process">
     <div class="wrap">
-      <div class="sec-head"><div><div class="mono" data-r="left">How a stem reaches you</div><h2 data-r="up">Seed to <span class="it">vase</span></h2></div></div>
+      <div class="sec-head"><h2 data-r="up">From seed to vase</h2></div>
       <div class="stack" id="stack">
-        <div class="scard" style="--i:0"><div class="txt"><div class="step">01</div><div><h3>Sow</h3><p>Seeds start in the greenhouse in late winter. Tubers and bulbs go in as soon as the ground can be worked.</p></div></div><div class="ph t2" data-img="C1" data-hint="Process · seed trays" data-size="1400×1000"></div></div>
-        <div class="scard" style="--i:1"><div class="txt"><div class="step">02</div><div><h3>Grow</h3><p>No sprays. We net, stake and weed by hand, and let ladybirds deal with the aphids.</p></div></div><div class="ph t5" data-img="C2" data-hint="Process · rows growing" data-size="1400×1000"></div></div>
-        <div class="scard" style="--i:2"><div class="txt"><div class="step">03</div><div><h3>Cut at dawn</h3><p>Cutting starts at 4:30 am while stems are full of water. Buckets go straight into the cool shed.</p></div></div><div class="ph t4" data-img="C3" data-hint="Process · buckets at dawn" data-size="1400×1000"></div></div>
-        <div class="scard" style="--i:3"><div class="txt"><div class="step">04</div><div><h3>Arrange</h3><p>By mid-morning the studio is full of bouquets. By the afternoon they're on your table.</p></div></div><div class="ph t3" data-img="C4" data-hint="Process · arranging in studio" data-size="1400×1000"></div></div>
+        <div class="scard" style="--i:0"><div class="txt"><div><h3>Sow</h3><p>Seeds start in the greenhouse in late winter. Tubers and bulbs go in as soon as the ground can be worked.</p></div></div><div class="ph t2" data-img="C1" data-hint="Process · seed trays" data-size="1400×1000"></div></div>
+        <div class="scard" style="--i:1"><div class="txt"><div><h3>Grow</h3><p>No sprays. We net, stake and weed by hand, and let ladybirds deal with the aphids.</p></div></div><div class="ph t5" data-img="C2" data-hint="Process · rows growing" data-size="1400×1000"></div></div>
+        <div class="scard" style="--i:2"><div class="txt"><div><h3>Cut at dawn</h3><p>Cutting starts at 4:30 am while stems are full of water. Buckets go straight into the cool shed.</p></div></div><div class="ph t4" data-img="C3" data-hint="Process · buckets at dawn" data-size="1400×1000"></div></div>
+        <div class="scard" style="--i:3"><div class="txt"><div><h3>Arrange</h3><p>By mid-morning the studio is full of bouquets. By the afternoon they're on your table.</p></div></div><div class="ph t3" data-img="C4" data-hint="Process · arranging in studio" data-size="1400×1000"></div></div>
       </div>
     </div>
   </section>
 
   <!-- VOICES -->
   <section class="voices" aria-label="What people say">
-    <div class="wrap sec-head"><div><div class="mono" data-r="left">Kind words</div><h2 data-r="up">From the <span class="it">farm gate</span></h2></div><p data-r="right">Notes left in the honesty tin, emails after weddings, and a few things said across the gate on a Friday afternoon.</p></div>
+    <div class="wrap sec-head"><h2 data-r="up">What people say</h2><p data-r="up">Some came by email after a wedding. Others were said across the gate on a Friday.</p></div>
     <div class="vrow" id="v1"></div>
-    <div class="vrow" id="v2"></div>
   </section>
 
   <!-- CTA -->
@@ -655,7 +647,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     <div class="wrap cta-grid">
       <div>
         <div class="mono" data-r="left">Inquiries for 2027</div>
-        <h2 data-r="up">Book the <span class="it">field</span></h2>
+        <h2 data-r="up">Book the field</h2>
         <p class="lede" data-r="up">Tell us about your wedding, event or standing order. We reply within two days with dates and a starting estimate.</p>
         <div class="pics">
           <div class="ph t1 x1" data-img="X1" data-hint="Inquiry · bouquet detail" data-size="900×1100" data-r="left"></div>
@@ -674,7 +666,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
           </div>
         </div>
         <label>Date<input id="f-date" name="date" type="date"></label>
-        <label>Guests<select id="f-guests" name="guests"><option>Under 50</option><option>50 – 120</option><option>120 – 200</option><option>200+</option></select></label>
+        <label>Guests<select id="f-guests" name="guests"><option>Under 50</option><option>50-120</option><option>120-200</option><option>200+</option></select></label>
         <label class="full">The flowers you're dreaming of<textarea id="f-msg" name="msg" placeholder="Colors, favorite flowers, the feeling you want"></textarea></label>
         <button class="btn solid full" type="submit" style="justify-self:start">Send inquiry <span class="arr">→</span></button>
       </form>
@@ -688,10 +680,11 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
       <div>
         <div class="logo" style="font-size:1.8rem">Ninth Acre</div>
         <p style="margin-top:.8rem;max-width:30ch;opacity:.75">Flower farm and studio on the ninth acre of an old pear orchard. Open Fridays, 2 to 6 pm.</p>
-        <form class="news" id="news"><input id="news-email" type="email" placeholder="Season letters, four a year" aria-label="Email for season letters"><button class="btn" type="submit">Sign up</button></form>
+        <label class="news-label" for="news-email">Season letters, four a year</label>
+        <form class="news" id="news"><input id="news-email" type="email" placeholder="Your email" autocomplete="email"><button class="btn" type="submit">Sign up</button></form>
         <p id="news-ok" role="status" style="margin-top:.6rem;color:var(--butter)" hidden></p>
       </div>
-      <div><h4>Visit</h4><ul><li>142 Old Orchard Lane</li><li>Brindle Creek, British Columbia</li><li>Gate stall Fri 2 – 6 pm, May to October</li></ul></div>
+      <div><h4>Visit</h4><ul><li>142 Old Orchard Lane</li><li>Brindle Creek, British Columbia</li><li>Gate stall Fri 2-6 pm, May to October</li></ul></div>
       <div><h4>Explore</h4><ul><li><a href="#story" data-link>Our story</a></li><li><a href="#shop" data-link>Shop</a></li><li><a href="#journal" data-link>Field journal</a></li><li><a href="#work" data-link>Weddings</a></li></ul></div>
       <div><h4>Say hello</h4><ul><li>hello@ninthacre.farm</li><li>(250) 555-0147</li><li>Instagram @ninthacre.flowers</li></ul></div>
     </div>
@@ -901,8 +894,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   /* ---------- 2. Content builders ---------- */
   // marquee
   const flowers=["Dahlias","Sweet peas","Ranunculus","Cosmos","Garden roses","Strawflower","Anemones","Zinnias"];
-  const star='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="var(--accent)"/></svg>';
-  const mHTML=flowers.map((f,i)=>`<span>${i%2?`<em>${f}</em>`:f}${star}</span>`).join("");
+  const marks=["a2","a1","a4w"]; // watercolor heads the hero bouquet already loads
+  const mHTML=flowers.map((f,i)=>`<span>${i%2?`<em>${f}</em>`:f}<img src="flowers/${marks[i%3]}.webp" alt="" loading="lazy" decoding="async"></span>`).join("");
   document.getElementById("marq").innerHTML=mHTML+mHTML+mHTML;
 
   // journal pages
@@ -921,7 +914,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   for(let k=0;k<total;k++){
     let front,back;
     if(k===0){
-      front=`<div class="page front cover"><div class="mono">Ninth Acre · Field journal</div><div class="ph t3" data-img="B0" data-hint="Journal cover · pressed flower" data-size="900×700"></div><h4>A year<br><span class="it">in the rows</span></h4><div class="mono">Tap to open →</div></div>`;
+      front=`<div class="page front cover"><div class="mono">Ninth Acre · Field journal</div><div class="ph t3" data-img="B0" data-hint="Journal cover · pressed flower" data-size="900×700"></div><h4>A year in the rows</h4><div class="mono">Tap to open →</div></div>`;
     }else{
       const mo=months[k-1];
       front=`<div class="page front"><div class="ph t${(k%6)+1}" data-img="B${k}" data-hint="Journal · ${mo.f.toLowerCase()}" data-size="900×1200"></div><div class="foot"><h4>${mo.f}</h4><span class="mono">${mo.m}</span></div><p class="mnote">${mo.note}</p></div>`;
@@ -930,7 +923,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
       const mo=months[k];
       back=`<div class="page back notes"><div class="mono">${mo.m} · Notebook</div><h4>${mo.m}</h4><p>${mo.note}</p></div>`;
     }else{
-      back=`<div class="page back backcover"><div class="mono">That's the year</div><h4>Want some of next year's?</h4><p>Field Boxes for spring open in February.</p><a class="btn" href="#shop" data-link style="border-color:var(--accent-ink);color:var(--accent-ink);align-self:flex-start">See the shop</a></div>`;
+      back=`<div class="page back backcover"><div class="mono">That's the year</div><h4>Want some of next year's?</h4><p>Field Boxes for spring open in February.</p><a class="btn" href="#shop" data-link style="border-color:var(--accent-ink);color:var(--accent-ink);align-self:flex-start">Shop this week's stems</a></div>`;
     }
     const leaf=document.createElement("div");leaf.className="leaf";leaf.innerHTML=front+back;
     book.appendChild(leaf);leaves.push(leaf);
@@ -976,12 +969,11 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     ["I drive twenty minutes every Friday for the gate stall. The coral ranunculus go first, so I come early.","Walt Brennan · Friday regular","V5"],
     ["The wreath is still on our door from last winter, and the neighbours keep asking.","The Adeyemi family · Everlasting Wreath","V6"]
   ];
-  const vc=q=>`<div class="vcard"><p>"${q[0]}"</p><div class="who"><div class="ph t${(+q[2].slice(1)%6)+1}" data-img="${q[2]}" data-hint="Avatar" data-size="200×200"></div><span>${q[1]}</span></div></div>`;
-  const v1=quotes.slice(0,3).concat(quotes.slice(3)).map(vc).join(""),v2=quotes.slice(3).concat(quotes.slice(0,3)).map(vc).join("");
-  document.getElementById("v1").innerHTML=v1+v1;document.getElementById("v2").innerHTML=v2+v2;
+  const vc=q=>`<div class="vcard"><p>“${q[0]}”</p><div class="who"><div class="ph t${(+q[2].slice(1)%6)+1}" data-img="${q[2]}" data-hint="Avatar" data-size="200×200"></div><span>${q[1]}</span></div></div>`;
+  document.getElementById("v1").innerHTML=quotes.map(vc).join("");
 
   // wordmark
-  document.getElementById("wordmark").innerHTML="Ninth Acre".split("").map(c=>c===" "?"<span>&nbsp;</span>":`<span>${c}</span>`).join("");
+  document.getElementById("wordmark").innerHTML="Ninth Acre".split("").map(c=>c===" "?"<span>&nbsp;</span>":`<span><i>${c}</i></span>`).join("");
 
   // split hero letters + story words
   document.querySelectorAll("[data-split]").forEach(el=>{el.innerHTML=el.textContent.split("").map(c=>`<span class="ch">${c}</span>`).join("")});
@@ -1047,8 +1039,8 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   window.naPols={pols,drawRope};
   const inq=document.getElementById("inq");
   inq.addEventListener("submit",e=>{e.preventDefault();if(!inq.reportValidity())return;const n=(inq.name.value.trim().split(" ")[0]||"").replace(/[<>&"]/g,"");
-    inq.innerHTML=`<p class="thanks full">Thank you, ${n}. <span class="it">This is a preview,</span> so nothing was sent. On the live site this lands straight in your inbox.</p>`});
-  document.getElementById("news").addEventListener("submit",e=>{e.preventDefault();const ok=document.getElementById("news-ok");ok.textContent="Thanks! Preview only, so no email was saved.";ok.hidden=false});
+    inq.innerHTML=`<p class="thanks full">Thank you, ${n}. This form isn't connected yet, so nothing was sent. Please write to hello@ninthacre.farm instead.</p>`});
+  document.getElementById("news").addEventListener("submit",e=>{e.preventDefault();const ok=document.getElementById("news-ok");ok.textContent="Thanks. Sign-ups aren't connected yet, so your address wasn't saved.";ok.hidden=false});
 
   /* ---------- 3. Motion ---------- */
   const loader=document.getElementById("loader");
@@ -1077,32 +1069,17 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     const y=s.scroll();prog.style.transform=`scaleX(${s.progress})`;
     hdr.classList.toggle("solid",y>60);hdr.classList.toggle("hide",y>lastY&&y>400);lastY=y;}});
 
-  // cursor
-  const cur=document.getElementById("cursor");
-  if(matchMedia("(hover:hover)").matches){
-    const xTo=gsap.quickTo(cur,"x",{duration:.45,ease:"power3"}),yTo=gsap.quickTo(cur,"y",{duration:.45,ease:"power3"});
-    let curOn=false;
-    addEventListener("pointermove",e=>{xTo(e.clientX);yTo(e.clientY);if(!curOn){curOn=true;cur.style.opacity=1}});
-    document.querySelectorAll(".view,.bk,.book,.head,.pol-card").forEach(el=>{
-      const label=el.classList.contains("head")?"Pick":el.classList.contains("bk")?"Turn":el.classList.contains("book")?"Flip":el.classList.contains("pol-card")?"Flip":"View";
-      el.addEventListener("pointerenter",()=>{cur.querySelector("span").textContent=label;cur.classList.add("big")});
-      el.addEventListener("pointerleave",()=>cur.classList.remove("big"));
-    });
-  }
-
   // loader -> hero intro
   const counter={v:0},ld=document.getElementById("ldnum");
   gsap.set(".hero h1 .ch",{yPercent:115,rotate:6});
-  gsap.set([".hero .meta",".hero-sub",".hero-cta",".bq-hint"],{autoAlpha:0,y:24});
-  gsap.set(".hero .amp",{autoAlpha:0,scale:.4});
+  gsap.set([".hero-sub",".hero-cta",".bq-hint"],{autoAlpha:0,y:24});
   const intro=gsap.timeline();
   intro.to(counter,{v:100,duration:1.1,ease:"power2.inOut",onUpdate:()=>ld.textContent=Math.round(counter.v)})
     .to(loader,{clipPath:"inset(0 0 100% 0)",duration:1,ease:"expo.inOut"})
     .set(loader,{display:"none"})
     .to(".hero h1 .ch",{yPercent:0,rotate:0,duration:1.3,ease:"expo.out",stagger:.055},"-=.55")
-    .to(".hero .amp",{autoAlpha:1,scale:1,duration:1,ease:"back.out(2)"},"-=1")
     .add(()=>dispatchEvent(new Event("na:bloom")),"-=1.3")
-    .to([".hero .meta",".hero-sub",".hero-cta",".bq-hint"],{autoAlpha:1,y:0,duration:1,ease:"power3.out",stagger:.1},"-=1.3");
+    .to([".hero-sub",".hero-cta",".bq-hint"],{autoAlpha:1,y:0,duration:1,ease:"power3.out",stagger:.1},"-=1.3");
   gsap.set(loader,{clipPath:"inset(0 0 0% 0)"});
 
   gsap.to([".htext",".bq-hint"],{yPercent:-16,autoAlpha:0,ease:"none",scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom 25%",scrub:true}});
@@ -1237,7 +1214,6 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
 
   // VOICES: two rows drifting opposite ways with scroll
   gsap.fromTo("#v1",{xPercent:0},{xPercent:-25,ease:"none",scrollTrigger:{trigger:".voices",start:"top bottom",end:"bottom top",scrub:true}});
-  gsap.fromTo("#v2",{xPercent:-25},{xPercent:0,ease:"none",scrollTrigger:{trigger:".voices",start:"top bottom",end:"bottom top",scrub:true}});
 
   // CTA photos float
   gsap.to(".cta .x1",{y:-40,rotate:-10,ease:"none",scrollTrigger:{trigger:".cta",start:"top bottom",end:"bottom top",scrub:true}});
