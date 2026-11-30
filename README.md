@@ -19,6 +19,15 @@ Most image boxes are placeholders labelled with a code (H1, S1, P1 and so on). T
 
 The bouquet's flowers are set in the `HEADS` and `SPRIGS` arrays in the same script.
 
+## Keeping it smooth
+
+The motion is tuned so scrolling stays smooth. When you change it:
+
+- Animate `transform` and `opacity`. Animating width, height, `filter` or `background-position` makes the browser redraw every frame. The grow section still resizes its frame, but the picture inside is a fixed-size layer that is scaled to match.
+- Inside animation loops, don't read layout (`getBoundingClientRect`, `scrollWidth`, `scrollY`, `innerHeight`) after writing styles. Measure when the layout changes and reuse the numbers.
+- Avoid `mix-blend-mode` and animated filters on large or full-screen elements.
+- Looping CSS animations pause while off screen through the `.off` class.
+
 ## Publishing
 
 The site is static, so any static host works. On GitHub Pages: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`.
