@@ -9,7 +9,7 @@ Open `index.html` in a browser to view it. It needs an internet connection for i
 | Path | What it is |
 |---|---|
 | `index.html` | The whole site: markup, styles and scripts in one file |
-| `flowers/` | Watercolor flower heads, sprigs and leaves used by the "living bouquet" in the hero |
+| `flowers/` | The hero's "living bouquet": photo flower heads `FL1.webp` to `FL8.webp` (cut out of their white backgrounds, 640 px) and the watercolor sprigs and leaves (`a*.webp`) |
 | `photos/` | Every photo on the site as WebP, named by its code (H1.webp, P1.webp and so on), sized for sharp screens |
 | `photos/1x/` | Lighter copies of the same photos for ordinary screens |
 | `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` | The four-petal flower mark from the logo, for browser tabs and phone home screens |
@@ -22,7 +22,7 @@ Each image box has a code (H1, S1, P1 and so on), and the `IMAGES` map in the pa
 
 To swap a photo, replace both `photos/CODE.webp` and `photos/1x/CODE.webp`. Screens with a pixel ratio above 1.3 load the full file and the rest load the `1x` copy. Photos load shortly before they scroll into view, are decoded off the main thread, and then fade in over their placeholder. Only H1 (the big photo that grows as you scroll) loads straight away.
 
-The bouquet's flowers are set in the `HEADS` and `SPRIGS` arrays in the same script.
+The bouquet's flowers are set in the `HEADS` (photo heads, by FL number) and `SPRIGS` (watercolor leaves) arrays in the same script. To swap a head, save a square, transparent WebP of about 640 px as `flowers/FLn.webp`.
 
 ## The moving parts
 
