@@ -1,11 +1,11 @@
 # Ninth Acre: photo codes
 
-All of these photos are now on the site (in `photos/` and `photos/1x/`), except FL1 to FL8: the hero bouquet uses the watercolor flowers in `flowers/` instead. This list says where each code goes, for when a photo is swapped. Sizes are the minimum.
+All of these photos are now on the site. Most are in `photos/` and `photos/1x/`; FL1 to FL8 are the hero bouquet's flower heads, cut out and saved in `flowers/`. This list says where each code goes, for when a photo is swapped. Sizes are the minimum.
 
 | Code | Where it goes | What to shoot | Size (px) |
 |---|---|---|---|
 | H1 | Full-screen photo that grows as you scroll | Wide shot of the field or rows at sunrise. **The most important photo.** | 2400×1500, landscape |
-| FL1 to FL8 | Not used: the hero bouquet uses `flowers/` | Single flower heads seen from above, transparent PNG: dahlia, ranunculus, cosmos, anemone, garden rose, zinnia, strawflower, poppy | 1000×1000 each, square |
+| FL1 to FL8 | Hero bouquet heads (`flowers/FL1.webp` to `FL8.webp`) | Single flower heads seen from above, transparent PNG: dahlia, ranunculus, cosmos, anemone, garden rose, zinnia, strawflower, poppy | 1000×1000 each, square |
 | S1 | Our story | Founder standing in the rows | 1200×1500 |
 | S2 | Our story | Hands in soil, or tubers | 1000×1000, square |
 | S3 | Our story (wide) | The studio or workshop building | 1800×1000 |

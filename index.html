@@ -694,21 +694,20 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
 </footer>
 
 <script>
-/* ---------- Living bouquet (watercolor flowers in /flowers) ---------- */
+/* ---------- Living bouquet (photo flower heads FL1-FL8 and watercolor leaves, all in /flowers) ---------- */
 (function(){
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const F=n=>`flowers/a${n}.webp`;
-  // heads, back to front: [file, angle from vertical, stem length (x height), size (x unit), spins?, label, petal colors]
+  const F=n=>`flowers/a${n}.webp`,FL=n=>`flowers/FL${n}.webp`;
+  // heads, back to front: [photo FL1-FL8, angle from vertical, stem length (x height), size (x unit), spins?, label, petal colors]
   const HEADS=[
-    ["3w",-3,.68,.29,1,"Coral rose",["#ef6b6b","#f18a95","#fca1a6"]],
-    ["2ww",-33,.60,.25,1,"Red dahlia",["#d63e3c","#eb6d74","#df9cad"]],
-    ["10w",31,.63,.26,1,"Purple aster",["#a75da7","#bf7bbb","#cf91cf"]],
-    ["4w",-57,.47,.21,1,"Blue anemone",["#7c6dbc","#919fc9","#a1b4da"]],
-    ["5w",56,.49,.23,0,"Coral peony",["#fa6161","#fd9265","#fda587"]],
-    ["1",11,.47,.22,1,"Yellow rose",["#e79c19","#f7c35f","#f3d997"]],
-    ["2",-19,.42,.22,1,"Pink daisy",["#db6e89","#d39fb3","#dac0d1"]],
-    ["2w",24,.37,.21,1,"Orange anemone",["#f97462","#f99f8b","#f9b8a8"]],
-    ["4",-40,.32,.19,1,"Coral cosmos",["#e75b1e","#e59074","#f2a894"]]
+    [1,-3,.68,.27,1,"Peach dahlia",["#ea9685","#f2b49a","#daa39d"]],
+    [5,-33,.60,.24,1,"Garden rose",["#a3102e","#d74d5c","#6e031e"]],
+    [3,31,.63,.25,1,"Pink cosmos",["#d99ab9","#e6bdca","#f0d0dc"]],
+    [7,-57,.47,.21,1,"Strawflower",["#f2cd42","#e1af5f","#d28d1b"]],
+    [4,56,.49,.22,0,"White anemone",["#e7dfdc","#c0aea5","#3b2a3d"]],
+    [2,11,.47,.22,1,"Coral ranunculus",["#eb4d3c","#f29e7d","#f5b48f"]],
+    [8,-22,.40,.21,1,"Red poppy",["#ec533e","#f5765d","#c91f29"]],
+    [6,26,.36,.2,1,"Orange zinnia",["#f1663b","#ea895c","#f4a77c"]]
   ];
   // sprigs and leaves: [file, angle, length, length of image along its stem (x unit), anchor x, anchor y, direction the sprig grows in the image (deg)]
   const SPRIGS=[
@@ -727,7 +726,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
 
   const heads=HEADS.map(([file,a,l,s,spins,label,cols],i)=>{
     const el=document.createElement("button");el.className="head";el.type="button";el.setAttribute("aria-label",label);
-    el.innerHTML=`<div class="spin"><img src="${F(file)}" alt="" draggable="false"></div>`;
+    el.innerHTML=`<div class="spin"><img src="${FL(file)}" alt="" draggable="false" decoding="async"></div>`;
     headsEl.appendChild(el);
     const h={a:a*Math.PI/180,l,s,el,stem:stemPath(),cols,spins,ph:Math.random()*6.28,sgn:i%2?1:-1,pull:0,spin:0,spinV:0,pop:0,g:reduce?1:0,delay:.15+Math.abs(a)/90*.45+(.7-l)*.6,x:0,y:0,size:0};
     el.addEventListener("pointerdown",()=>pick(h));
@@ -741,7 +740,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   });
   sprigs.forEach(sp=>{const set=()=>{sp.ar=sp.el.naturalHeight/sp.el.naturalWidth||1;size1(sp)};if(sp.el.complete)set();else sp.el.onload=set});
 
-  let W=0,H=0,T={x:0,y:0},R=240,unit=0,SPR=1;
+  let W=0,H=0,T={x:0,y:0},R=240,unit=0,SPR=1,KX=1;
   // Geometry is measured only when the layout changes (resize, fonts, size changes), never inside the animation loop.
   // Reading layout after writing styles forces the browser to redo layout mid-frame, which was a big source of jank.
   let VH=innerHeight,heroTop=0,heroH=1,bqL=0,bqTop=0;
@@ -757,6 +756,9 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
     const ty=T.y+4;
     twine.setAttribute("d",`M${T.x-W*.035} ${ty-2}Q${T.x} ${ty+6} ${T.x+W*.035} ${ty-4}M${T.x+2} ${ty+1}q-30 -24 -9 -30q14 4 9 30q24 -22 36 -10q-6 14 -36 10M${T.x+2} ${ty+1}l-12 36M${T.x+2} ${ty+1}l16 32`);
     heads.forEach(h=>{h.size=h.s*unit;h.el.style.width=h.el.style.height=h.size+"px"});
+    // narrow screens: pull the bouquet in sideways so the outer heads stay on screen (they may use the page margin, not more)
+    const gut=Math.max(0,innerWidth-r.right-16),need=Math.max(...heads.map(h=>Math.abs(Math.sin(h.a*SPR))*h.l*H+h.size*.5));
+    KX=Math.min(1,(W*.5+gut)/need);
     sprigs.forEach(size1);
     measure();
   }
@@ -806,7 +808,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
       const active=mx!==null&&!reduce,sw=reduce?0:1;
       const gAll=started?clamp((now-t0)/1000/1.5,0,1):0,gS=reduce?1:backOut(gAll);
       sprigs.forEach((s,i)=>{
-        const A=s.a*SPR,rx=T.x+Math.sin(A)*s.l*H,ry=T.y-Math.cos(A)*s.l*H;
+        const A=s.a*SPR,rx=T.x+Math.sin(A)*s.l*H*KX,ry=T.y-Math.cos(A)*s.l*H;
         let ox=Math.sin(t*1.05+s.ph)*4*sw,oy=0,rot=Math.sin(t*.8+s.ph)*3*sw;
         if(active){const dx=mx-rx,dy3=my-ry,d=Math.hypot(dx,dy3),p=clamp(1-d/R,0,1);ox+=dx/Math.max(d,1)*p*12;oy+=dy3/Math.max(d,1)*p*12;rot+=(dx/R)*10*p}
         const ux=Math.sin(A)||.1,uy=-Math.cos(A);ox+=ux*sp*W*1.1;oy+=uy*sp*H*.7-sp*H*.4;rot+=sp*s.sgn*200;
@@ -820,7 +822,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
       heads.forEach((h,i)=>{
         if(started&&h.g<1&&(now-t0)/1000>h.delay)h.g=clamp(h.g+dt/1.1,0,1);
         const gE=h.g<1?backOut(h.g):1;
-        const A=h.a*SPR,rx=T.x+Math.sin(A)*h.l*H,ry=T.y-Math.cos(A)*h.l*H;
+        const A=h.a*SPR,rx=T.x+Math.sin(A)*h.l*H*KX,ry=T.y-Math.cos(A)*h.l*H;
         let dx=0,dy2=0,d=1e9,pullT=0;
         if(active){dx=mx-rx;dy2=my-ry;d=Math.hypot(dx,dy2);pullT=clamp(1-d/R,0,1);pullT=pullT*pullT*(3-2*pullT)}
         h.pull+=(pullT-h.pull)*.1;
@@ -894,7 +896,7 @@ footer{padding-block:5rem 2rem;background:var(--ink);color:var(--bg);overflow:hi
   /* ---------- 2. Content builders ---------- */
   // marquee
   const flowers=["Dahlias","Sweet peas","Ranunculus","Cosmos","Garden roses","Strawflower","Anemones","Zinnias"];
-  const marks=["a2","a1","a4w"]; // watercolor heads the hero bouquet already loads
+  const marks=["FL7","FL3","FL2"]; // flower heads the hero bouquet already loads
   const mHTML=flowers.map((f,i)=>`<span>${i%2?`<em>${f}</em>`:f}<img src="flowers/${marks[i%3]}.webp" alt="" loading="lazy" decoding="async"></span>`).join("");
   document.getElementById("marq").innerHTML=mHTML+mHTML+mHTML;
 
