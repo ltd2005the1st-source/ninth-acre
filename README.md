@@ -38,6 +38,7 @@ The bouquet's flowers are set in the `HEADS` (photo heads, by FL number) and `SP
 - Section heads stack: the headline, then one short line under it. Small uppercase labels above a headline are kept to two on the page (Shop and the booking section).
 - Corners: buttons, chips and tags are pills; panels are 10px; inputs 8px; photos 4px. Books, journal pages and polaroids keep their own paper corners.
 - Ranges use a plain hyphen (Mar-Apr, 2-6 pm). No en or em dashes in the copy.
+- Page background (light mode): a soft gradient from white into the lilac-grey `--bg`, with a little bright yellow at the top right. It lives on the fixed `.sky` layer behind the page; the journal band uses a matching gradient.
 
 ## Keeping it smooth
 
@@ -49,6 +50,7 @@ The motion is tuned so scrolling stays smooth. When you change it:
 - Looping CSS animations pause while off screen through the `.off` class.
 - Don't scale or rotate a large box that has 3D parts or lots of text on every scroll frame: the browser has to redraw it at each new size. Slide it instead, or grow a plain layer behind it (that is how the coloured bands work).
 - Don't animate `border-radius` or `clip-path` on large boxes while scrolling; both redraw every frame.
+- Keep page-wide backgrounds on a fixed layer (like `.sky`). `background-attachment: fixed` looks the same but repaints the whole screen on every scroll step.
 
 ## Publishing
 
